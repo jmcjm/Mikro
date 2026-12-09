@@ -1166,41 +1166,43 @@ class _RecordingDetailViewState extends ConsumerState<RecordingDetailView>
               onDelete: _deleteTranslation,
             ),
           Expanded(
-            child: transcript == null
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CircularProgressIndicator(),
-                        const SizedBox(height: 16),
-                        Text(
-                          statusLabel(r.status, l10n),
-                          style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
-                        ),
-                      ],
+            child: _OwnScroll(
+              child: transcript == null
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 16),
+                          Text(
+                            statusLabel(r.status, l10n),
+                            style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    )
+                  : shown != null
+                  ? SingleChildScrollView(
+                      child: SelectableText(
+                        shown.content,
+                        style: TextStyle(fontSize: 16, height: 26 / 16, color: scheme.onSurface),
+                      ),
+                    )
+                  : TextField(
+                      controller: _transcript.controller,
+                      focusNode: _transcriptFocus,
+                      expands: true,
+                      maxLines: null,
+                      keyboardType: TextInputType.multiline,
+                      textAlignVertical: TextAlignVertical.top,
+                      style: TextStyle(
+                        fontSize: 16,
+                        height: 26 / 16,
+                        color: scheme.onSurface,
+                      ),
+                      decoration: InputDecoration.collapsed(hintText: l10n.detailTranscriptHint),
                     ),
-                  )
-                : shown != null
-                ? SingleChildScrollView(
-                    child: SelectableText(
-                      shown.content,
-                      style: TextStyle(fontSize: 16, height: 26 / 16, color: scheme.onSurface),
-                    ),
-                  )
-                : TextField(
-                    controller: _transcript.controller,
-                    focusNode: _transcriptFocus,
-                    expands: true,
-                    maxLines: null,
-                    keyboardType: TextInputType.multiline,
-                    textAlignVertical: TextAlignVertical.top,
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 26 / 16,
-                      color: scheme.onSurface,
-                    ),
-                    decoration: InputDecoration.collapsed(hintText: l10n.detailTranscriptHint),
-                  ),
+            ),
           ),
           if (r.providerUsed != null) ...[
             const SizedBox(height: 12),
@@ -1363,6 +1365,25 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
       ),
     );
   }
+}
+
+/// Keeps the scrolling of the transcript to itself. The app bar reads every vertical scroll
+/// at depth 0 as the page sliding under it and tints itself; in the fixed layout the
+/// transcript IS the outermost scroll view, so scrolling a long transcript tinted the bar
+/// while the page stood still. Metrics notifications are stopped too: the bar's observer
+/// turns them into scroll updates, so a transcript growing while scrolled down would tint it
+/// as well. Where the page itself scrolls (a phone in landscape) that scroll view sits above
+/// this one, and its notifications still reach the bar.
+class _OwnScroll extends StatelessWidget {
+  const _OwnScroll({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<Notification>(
+        onNotification: (n) => n is ScrollNotification || n is ScrollMetricsNotification,
+        child: child,
+      );
 }
 
 class _HorizontalProgressClipper extends CustomClipper<Rect> {

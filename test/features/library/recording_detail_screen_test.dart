@@ -1557,4 +1557,62 @@ void main() {
       await unmount(tester);
     });
   });
+
+  group('app bar tint follows the page, not the transcript', () {
+    /// The bar's surface: its colour and elevation are what "scrolled under" changes.
+    Material barMaterial(WidgetTester tester) => tester.widget<Material>(
+        find.descendant(of: find.byType(AppBar), matching: find.byType(Material)).first);
+
+    Future<void> scroll(WidgetTester tester, Finder scrollable, double to) async {
+      tester.state<ScrollableState>(scrollable).position.jumpTo(to);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    Future<void> insertLong() async {
+      await insert('a');
+      await db.setTranscript('a', List.filled(200, 'Długi transkrypt.').join('\n'), 'whisper-1');
+      await db.updateStatus('a', RecordingStatus.done);
+    }
+
+    testWidgets('scrolling the transcript leaves the bar as it was', (tester) async {
+      // Phone frame: tall enough for the fixed layout, where only the transcript scrolls.
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await insertLong();
+      await pumpDetail(tester, 'a');
+
+      final before = barMaterial(tester);
+      await scroll(
+          tester,
+          find.descendant(of: find.byType(TextField), matching: find.byType(Scrollable)),
+          300);
+
+      final after = barMaterial(tester);
+      expect(after.elevation, before.elevation,
+          reason: 'the transcript scrolls inside its card; the page did not move under the bar');
+      expect(after.color, before.color);
+      await unmount(tester);
+    });
+
+    testWidgets('GUARD: scrolling the whole page still tints the bar', (tester) async {
+      // Landscape phone: too short for the fixed layout, so the page itself scrolls.
+      tester.view.physicalSize = const Size(892, 412);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await insertLong();
+      await pumpDetail(tester, 'a');
+
+      final before = barMaterial(tester);
+      final page = find
+          .descendant(of: find.byType(SingleChildScrollView), matching: find.byType(Scrollable))
+          .first;
+      await scroll(tester, page, 100);
+
+      expect(barMaterial(tester).elevation, isNot(before.elevation),
+          reason: 'content really did go under the bar');
+      await unmount(tester);
+    });
+  });
 }
