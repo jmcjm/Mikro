@@ -120,8 +120,8 @@ class _TaskForm {
           : language;
 
   /// Transcription does not go through chat completions, so only the other tasks offer
-  /// sampling control.
-  bool get hasSampling => task != ApiTask.stt;
+  /// sampling control — and not on Anthropic, whose API rejects temperature and top_p.
+  bool get hasSampling => task != ApiTask.stt && preset.chatProtocol == ChatProtocol.openai;
 
   /// The address is edited up front for a custom server; for a preset it is only shown,
   /// read-only, under "Advanced". Transcription on a custom server has nothing left there.
@@ -427,6 +427,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ProviderPreset.openai => 'OpenAI',
         ProviderPreset.elevenlabs => 'ElevenLabs',
         ProviderPreset.gemini => 'Gemini',
+        ProviderPreset.anthropic => 'Anthropic',
         ProviderPreset.custom => l10n.settingsProviderCustom,
       };
 
