@@ -392,6 +392,32 @@ void main() {
     expect(prefs.getBool('notes_sampling_enabled'), isNull, reason: 'notes were not saved');
   });
 
+  testWidgets('Anthropic: chat tasks only, no sampling control, saved like any preset', (
+    tester,
+  ) async {
+    final prefs = await pumpSettings(tester, size: const Size(360, 892));
+    await openService(tester, plL10n.settingsSttTitle);
+    expect(find.text('Anthropic'), findsNothing, reason: 'Anthropic has no speech-to-text API');
+    await tester.tap(find.byIcon(Symbols.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    await openService(tester, plL10n.settingsNotesTitle);
+    // Five providers on a narrow phone: a RenderFlex overflow would fail the pumps.
+    await tester.tap(find.text('Anthropic'));
+    await tester.pumpAndSettle();
+    expect(fieldWith('claude-opus-5-5'), findsOneWidget);
+
+    await expandAdvanced(tester);
+    expect(fieldWith('https://api.anthropic.com/v1'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNothing,
+        reason: 'the Anthropic API rejects temperature and top_p on current models');
+
+    await save(tester);
+    expect(prefs.getString('notes_base_url'), 'https://api.anthropic.com/v1');
+    expect(prefs.getString('notes_model'), 'claude-opus-5-5');
+    expect(prefs.getBool('notes_sampling_enabled'), isFalse);
+  });
+
   testWidgets('transcription language: automatic, a listed one, or a code typed in', (
     tester,
   ) async {

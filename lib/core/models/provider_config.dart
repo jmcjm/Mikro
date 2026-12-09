@@ -38,9 +38,18 @@ class SamplingParams {
   final double topP;
 }
 
-/// Wire format of a transcription request. Titles, tags and notes always go through
-/// OpenAI-compatible `/chat/completions` (Gemini included); speech-to-text is where providers
-/// genuinely differ.
+/// Wire format of the chat tasks (titles and tags, notes, translation).
+enum ChatProtocol {
+  /// `POST /chat/completions`, Bearer key — OpenAI, Groq, Gemini's compatibility layer and
+  /// most self-hosted servers.
+  openai,
+
+  /// `POST /messages`, `x-api-key` header, system prompt as a top-level field. Anthropic does
+  /// offer an OpenAI-compatible layer too, but only the native API has every model feature.
+  anthropic,
+}
+
+/// Wire format of a transcription request; speech-to-text is where providers differ the most.
 enum SttProtocol {
   /// `POST /audio/transcriptions`, multipart, Bearer key — OpenAI, Groq, most self-hosted servers.
   openai,
@@ -67,7 +76,8 @@ enum ProviderPreset {
     ApiTask.translate: 'gpt-4o-mini',
   }),
   // Speech-to-text only: ElevenLabs has no chat completion API.
-  elevenlabs('https://api.elevenlabs.io/v1', {ApiTask.stt: 'scribe_v2'}, SttProtocol.elevenlabs),
+  elevenlabs('https://api.elevenlabs.io/v1', {ApiTask.stt: 'scribe_v2'},
+      sttProtocol: SttProtocol.elevenlabs),
   // One address for every task — the OpenAI-compatible one — so the "empty key borrows the
   // transcription key for the same address" rule works for Gemini too. The transcription
   // client derives the native endpoint from it (see TranscriptionApi).
@@ -76,14 +86,28 @@ enum ProviderPreset {
     ApiTask.tags: 'gemini-3.5-flash-lite',
     ApiTask.notes: 'gemini-3.8-flash',
     ApiTask.translate: 'gemini-3.8-flash',
-  }, SttProtocol.gemini),
+  }, sttProtocol: SttProtocol.gemini),
+  // Chat only: Anthropic has no speech-to-text API.
+  anthropic('https://api.anthropic.com/v1', {
+    ApiTask.tags: 'claude-opus-5-5',
+    ApiTask.notes: 'claude-opus-5-5',
+    ApiTask.translate: 'claude-opus-5-5',
+  }, chatProtocol: ChatProtocol.anthropic),
   custom('', {ApiTask.stt: '', ApiTask.tags: '', ApiTask.notes: '', ApiTask.translate: ''});
 
-  const ProviderPreset(this.baseUrl, this._models, [this.sttProtocol = SttProtocol.openai]);
+  const ProviderPreset(
+    this.baseUrl,
+    this._models, {
+    this.sttProtocol = SttProtocol.openai,
+    this.chatProtocol = ChatProtocol.openai,
+  });
 
   final String baseUrl;
   final Map<ApiTask, String> _models;
   final SttProtocol sttProtocol;
+
+  /// A custom server is always taken to speak OpenAI's protocol.
+  final ChatProtocol chatProtocol;
 
   /// Default model of this preset for [task]; empty for [custom].
   String model(ApiTask task) => _models[task] ?? '';

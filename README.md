@@ -9,7 +9,7 @@
 </p>
 
 <p>
-  Voice recorder for Android and Linux that turns audio recordings into text using OpenAI-compatible transcription and completion APIs. Recordings and data stay local on your device.
+  Voice recorder for Android and Linux that turns audio recordings into text using OpenAI-compatible transcription and completion APIs, or Anthropic's Messages API. Recordings and data stay local on your device.
 </p>
 
 ## Download
@@ -60,7 +60,7 @@
 ### 🤖 AI providers
 
 - Transcription: Groq, OpenAI, ElevenLabs Scribe, Gemini or any OpenAI-compatible server
-- Titles, tags, notes and translation: Groq, OpenAI, Gemini or any OpenAI-compatible server
+- Titles, tags, notes and translation: Groq, OpenAI, Gemini, Anthropic (Claude) or any OpenAI-compatible server
 - A separate provider, key and model for each task
 - Optional temperature and top_p, off by default
 - API keys kept in Android Keystore / Linux Secret Service
