@@ -49,6 +49,18 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="3.1.0" date="2026-12-09">
+      <description>
+        <p>Anthropic jako dostawca tytułów i tagów, notatek oraz tłumaczeń, obok Groq, OpenAI i Gemini. Transkrypcja go nie oferuje, bo Anthropic nie ma API do rozpoznawania mowy. Przewijanie transkryptu na ekranie nagrania nie zmienia już koloru górnego paska.</p>
+        <p xml:lang="en">Anthropic as a provider for titles and tags, notes and translation, next to Groq, OpenAI and Gemini. Transcription does not offer it, as Anthropic has no speech-to-text API. Scrolling the transcript on the recording screen no longer changes the colour of the app bar.</p>
+      </description>
+    </release>
+    <release version="3.0" date="2026-10-25">
+      <description>
+        <p>Ekran nie gaśnie w trakcie nagrywania. Na Androidzie można wybrać mikrofon: zestaw słuchawkowy albo wbudowany w telefon. W ustawieniach transkrypcji można wskazać język nagrania zamiast automatycznego wykrywania.</p>
+        <p xml:lang="en">The screen stays on while recording. On Android the microphone can be chosen: the headset or the one built into the phone. The transcription settings can name the recording language instead of detecting it automatically.</p>
+      </description>
+    </release>
     <release version="2.4.0" date="2026-10-02">
       <description>
         <p>Styl notatki wybiera się teraz przy każdej notatce: w oknie tuż przed jej utworzeniem oraz przy ponownym generowaniu, z podpowiedzią ostatnio użytego stylu. W ustawieniach można dodać dowolną liczbę własnych, nazwanych stylów, które pojawiają się obok gotowych. Przechodzenie między notatką a jej nagraniem nie odkłada już kolejnych ekranów, więc „wstecz” wraca od razu.</p>
